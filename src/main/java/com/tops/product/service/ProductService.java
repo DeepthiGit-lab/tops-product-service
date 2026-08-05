@@ -10,4 +10,7 @@ public interface ProductService {
 	ProductResponse saveProduct(ProductRequest request);
 	ProductResponse getProductById(Long productId);
 	List<ProductResponse> getAllProducts();
+	ProductResponse updateProduct(Long productId, ProductRequest request);
+    void deleteProduct(Long productId);
+    List<ProductResponse> searchProducts(String productName);
 }

@@ -84,5 +84,65 @@ public class ProductServiceImpl implements ProductService {
 			}
 					).collect(Collectors.toList());
 	}
+	
+	@Override
+	public ProductResponse updateProduct(Long productId, ProductRequest request) {
+
+	    Product product = productRepo.findById(productId)
+	            .orElseThrow(() ->
+	                    new ProductNotFoundException("Product not found with ID : " + productId));
+
+	    product.setProductCode(request.getProductCode());
+	    product.setProductName(request.getProductName());
+	    product.setCategory(request.getCategory());
+	    product.setDescription(request.getDescription());
+	    product.setStatus(request.getStatus());
+
+	    product = productRepo.save(product);
+
+	    ProductResponse response = new ProductResponse();
+
+	    response.setProductId(product.getProductId());
+	    response.setProductCode(product.getProductCode());
+	    response.setProductName(product.getProductName());
+	    response.setCategory(product.getCategory());
+	    response.setDescription(product.getDescription());
+	    response.setStatus(product.getStatus());
+
+	    return response;
+	}
+	
+	@Override
+	public void deleteProduct(Long productId) {
+
+	    Product product = productRepo.findById(productId)
+	            .orElseThrow(() ->
+	                    new ProductNotFoundException("Product not found with ID : " + productId));
+
+	    productRepo.delete(product);
+	}
+	
+	@Override
+	public List<ProductResponse> searchProducts(String productName) {
+
+	    List<Product> products =
+	            productRepo.findByProductNameContainingIgnoreCase(productName);
+
+	    return products.stream()
+	            .map(product -> {
+
+	                ProductResponse response = new ProductResponse();
+
+	                response.setProductId(product.getProductId());
+	                response.setProductCode(product.getProductCode());
+	                response.setProductName(product.getProductName());
+	                response.setCategory(product.getCategory());
+	                response.setDescription(product.getDescription());
+	                response.setStatus(product.getStatus());
+
+	                return response;
+
+	            }).toList();
+	}
 
 }
