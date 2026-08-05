@@ -1,6 +1,12 @@
 package com.tops.product.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,9 +24,27 @@ public class ProductController {
 	private ProductService productService;
 	
 	@PostMapping
-	public ProductResponse saveProduct(@RequestBody ProductRequest request)
-	{
-		return productService.saveProduct(request);		
+	public ResponseEntity<ProductResponse> saveProduct(@RequestBody ProductRequest request) {
+
+	    ProductResponse response = productService.saveProduct(request);
+
+	    return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+	
+	@GetMapping("/{productId}")
+	public ResponseEntity<ProductResponse> getProductById(@PathVariable Long productId) {
+
+	    ProductResponse response = productService.getProductById(productId);
+
+	    return ResponseEntity.ok(response);
+	}
+	
+	@GetMapping
+	public ResponseEntity<List<ProductResponse>> getAllProducts() {
+
+	    List<ProductResponse> response = productService.getAllProducts();
+
+	    return ResponseEntity.ok(response);
 	}
 	
 }
