@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,11 +19,15 @@ import com.tops.product.service.ProductService;
 @Service
 public class ProductServiceImpl implements ProductService {
 	
+	private static final Logger logger = LoggerFactory.getLogger(ProductServiceImpl.class);
+	
 	@Autowired
 	private ProductRepository productRepo;
 
 	@Override
 	public ProductResponse saveProduct(ProductRequest request) {
+		
+		logger.info("Saving Product with Product Code : {}", request.getProductCode());
 		
 		Product product = new Product();
 		
@@ -42,11 +48,16 @@ public class ProductServiceImpl implements ProductService {
         response.setDescription(product.getDescription());
         response.setStatus(product.getStatus());
         
+        logger.info("Product saved successfully with Product Id : {}",
+                product.getProductId());
+        
 		return response;
 	}
 
 	@Override
 	public ProductResponse getProductById(Long productId) {
+		
+		logger.info("Fetching Product with Product Id : {}", productId);
 		
 		Product product = productRepo.findById(productId)
 		.orElseThrow(() -> new ProductNotFoundException("Product not found with ID : " + productId));
@@ -60,11 +71,15 @@ public class ProductServiceImpl implements ProductService {
 	    response.setDescription(product.getDescription());
 	    response.setStatus(product.getStatus());
 	    
+	    logger.info("Product fetched successfully");
+	    
 		return response;
 	}
 
 	@Override
 	public List<ProductResponse> getAllProducts() {
+		
+		logger.info("Fetching all products");
 		
 		List<Product> products = productRepo.findAll();
 		
@@ -80,6 +95,8 @@ public class ProductServiceImpl implements ProductService {
                 response.setDescription(product.getDescription());
                 response.setStatus(product.getStatus());
 
+                logger.info("Total Products Found : {}", products.size());
+                
                 return response;
 			}
 					).collect(Collectors.toList());
@@ -87,6 +104,8 @@ public class ProductServiceImpl implements ProductService {
 	
 	@Override
 	public ProductResponse updateProduct(Long productId, ProductRequest request) {
+		
+		logger.info("Updating Product with Product Id : {}", productId);
 
 	    Product product = productRepo.findById(productId)
 	            .orElseThrow(() ->
@@ -108,22 +127,30 @@ public class ProductServiceImpl implements ProductService {
 	    response.setCategory(product.getCategory());
 	    response.setDescription(product.getDescription());
 	    response.setStatus(product.getStatus());
+	    
+	    logger.info("Product updated successfully");
 
 	    return response;
 	}
 	
 	@Override
 	public void deleteProduct(Long productId) {
+		
+		logger.info("Deleting Product with Product Id : {}", productId);
 
 	    Product product = productRepo.findById(productId)
 	            .orElseThrow(() ->
 	                    new ProductNotFoundException("Product not found with ID : " + productId));
 
 	    productRepo.delete(product);
+	    
+	    logger.info("Product deleted successfully");
 	}
 	
 	@Override
 	public List<ProductResponse> searchProducts(String productName) {
+		
+		logger.info("Searching Products with Product Name : {}", productName);
 
 	    List<Product> products =
 	            productRepo.findByProductNameContainingIgnoreCase(productName);
@@ -140,6 +167,9 @@ public class ProductServiceImpl implements ProductService {
 	                response.setDescription(product.getDescription());
 	                response.setStatus(product.getStatus());
 
+	                logger.info("Search completed. Total Products Found : {}",
+	                        products.size());
+	                
 	                return response;
 
 	            }).toList();
