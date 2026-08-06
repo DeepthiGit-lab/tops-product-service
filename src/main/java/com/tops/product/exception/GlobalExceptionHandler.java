@@ -12,6 +12,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.tops.product.dto.CommonApiResponse;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 	
@@ -19,7 +21,7 @@ public class GlobalExceptionHandler {
 	        LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
 	@ExceptionHandler(ProductNotFoundException.class)
-	public ResponseEntity<ErrorResponse> handleProductNotFoundException(ProductNotFoundException ex)
+	public ResponseEntity<CommonApiResponse<Void>> handleProductNotFoundException(ProductNotFoundException ex)
 	{
 		logger.error("Product Not Found : {}", ex.getMessage());
 		
@@ -30,11 +32,15 @@ public class GlobalExceptionHandler {
 				ex.getMessage()
 				); 
 		
-		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+	            .body(CommonApiResponse.failure(
+	                    HttpStatus.NOT_FOUND,
+	                    ex.getMessage(),
+	                    null));
 	}
 	
 	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<ValidationErrorResponse> handleValidationException(
+	public ResponseEntity<CommonApiResponse<Map<String, String>>> handleValidationException(
 	        MethodArgumentNotValidException ex) {
 
 		logger.error("Validation Failed");
@@ -58,8 +64,10 @@ public class GlobalExceptionHandler {
 	            HttpStatus.BAD_REQUEST.getReasonPhrase(),
 	            errors);
 
-	    return ResponseEntity
-	            .status(HttpStatus.BAD_REQUEST)
-	            .body(response);
+	    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+	            .body(CommonApiResponse.failure(
+	                    HttpStatus.BAD_REQUEST,
+	                    "Validation Failed",
+	                    errors));
 	}
 }
